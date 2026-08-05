@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thermo — Temperature Converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0F14;
+    --panel: #151B23;
+    --panel-2: #1A2230;
+    --ink: #F1F3F6;
+    --ink-soft: #8D97A6;
+    --ink-faint: #5B6470;
+    --line: #263041;
+    --cold: #4FA8E0;
+    --mid: #C9A264;
+    --hot: #E2572B;
+    --ok: #3FBF7F;
+    --err: #E24B4B;
+    --glow: rgba(79,168,224,0.18);
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background:
+      radial-gradient(circle at 18% 18%, rgba(79,168,224,0.10), transparent 42%),
+      radial-gradient(circle at 85% 82%, rgba(226,87,43,0.08), transparent 40%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    line-height: 1.5;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 940px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    box-shadow:
+      0 24px 60px -20px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(255,255,255,0.02) inset;
+    transition: box-shadow 0.5s ease;
+  }
+
+  /* ---------- LEFT: GAUGE ---------- */
+  .gauge-side {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(79,168,224,0.10), transparent 60%),
+      var(--panel-2);
+    padding: 36px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+
+  .gauge-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 24px;
+  }
+
+  .gauge-assembly {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .gauge-ticks {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    height: 220px;
+    padding: 3px 0;
+  }
+
+  .gauge-ticks span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--ink-faint);
+  }
+
+  .gauge-tube-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  .gauge-tube {
+    width: 24px;
+    height: 220px;
+    background: #06090C;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+  }
+
+  .gauge-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 0%;
+    background: linear-gradient(180deg, var(--hot), var(--mid), var(--cold));
+    border-radius: 0 0 12px 12px;
+    transition: height 0.6s cubic-bezier(.22,1,.36,1);
+  }
+
+  .gauge-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0.15), transparent 40%);
+  }
+
+  .gauge-bulb {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--ink-faint);
+    border: 1px solid var(--line);
+    margin-top: -3px;
+    box-shadow: 0 0 0 0 var(--glow);
+    transition: background 0.6s ease, box-shadow 0.6s ease;
+  }
+
+  .gauge-readout {
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  .gauge-readout .val {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .gauge-mood {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--line);
+    color: var(--ink-faint);
+    transition: all 0.4s ease;
+  }
+
+  /* ---------- RIGHT: FORM ---------- */
+  .form-side {
+    padding: 38px 42px;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cold);
+    margin-bottom: 12px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cold);
+    box-shadow: 0 0 8px var(--cold);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    margin-bottom: 30px;
+    max-width: 42ch;
+  }
+
+  label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+
+  .input-row {
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  #tempInput {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    padding: 15px 46px 15px 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #tempInput:focus {
+    outline: none;
+    border-color: var(--cold);
+    box-shadow: 0 0 0 3px rgba(79,168,224,0.15);
+  }
+
+  #tempInput.invalid {
+    border-color: var(--err);
+    box-shadow: 0 0 0 3px rgba(226,75,75,0.12);
+  }
+
+  .input-unit-tag {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--ink-faint);
+    pointer-events: none;
+  }
+
+  .unit-select {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .unit-option { flex: 1; position: relative; }
+
+  .unit-option input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    margin: 0;
+    top: 0; left: 0;
+  }
+
+  .unit-option .chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px 8px;
+    font-family: var(--font-mono);
+    transition: all 0.18s ease;
+    background: var(--bg);
+  }
+
+  .unit-option .chip .sym { font-size: 1.15rem; font-weight: 700; }
+  .unit-option .chip .full { font-size: 0.64rem; color: var(--ink-faint); }
+
+  .unit-option input:checked + .chip {
+    border-color: var(--cold);
+    background: rgba(79,168,224,0.09);
+    box-shadow: 0 0 0 1px var(--cold) inset;
+  }
+
+  .unit-option input:checked + .chip .full { color: var(--cold); }
+
+  .unit-option input:focus-visible + .chip {
+    outline: 2px solid var(--cold);
+    outline-offset: 2px;
+  }
+
+  .unit-option .chip:hover { border-color: var(--ink-faint); }
+
+  #convertBtn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--cold), #3D8CC4);
+    color: #061019;
+    border: none;
+    border-radius: 8px;
+    padding: 16px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-bottom: 24px;
+    transition: filter 0.15s ease, transform 0.1s ease;
+  }
+
+  #convertBtn:hover { filter: brightness(1.08); }
+  #convertBtn:active { transform: scale(0.99); }
+  #convertBtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  #errorMsg {
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(226,75,75,0.08);
+    border: 1px solid var(--err);
+    color: #FF9C9C;
+    font-size: 0.88rem;
+    padding: 13px 15px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    animation: shake 0.35s ease;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .results {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .result-card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--line);
+    border-radius: 8px;
+    padding: 17px 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .result-card .r-unit {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-card .r-val {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    transition: color 0.3s ease;
+  }
+
+  .result-card.active {
+    border-top-color: var(--ok);
+    box-shadow: 0 8px 20px -8px rgba(63,191,127,0.25);
+  }
+
+  .result-card.active .r-val { color: var(--ink); }
+
+  .result-card.pop { animation: pop 0.4s cubic-bezier(.22,1,.36,1); }
+  @keyframes pop {
+    0% { transform: scale(0.94); opacity: 0.6; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 720px) {
+    .app { grid-template-columns: 1fr; border-radius: 14px; }
+    .gauge-side {
+      flex-direction: row;
+      justify-content: center;
+      gap: 22px;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 26px;
+    }
+    .gauge-assembly { margin-bottom: 0; }
+    .gauge-ticks { height: 90px; }
+    .gauge-tube { height: 90px; width: 60px; }
+    .gauge-bulb { display: none; }
+    .gauge-readout { margin-top: 0; }
+    .form-side { padding: 30px 24px; }
+    .results { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="appCard">
+  <div class="gauge-side">
+    <span class="gauge-label">Live Reading</span>
+    <div class="gauge-assembly">
+      <div class="gauge-ticks">
+        <span>0</span><span>25</span><span>50</span><span>75</span><span>100</span>
+      </div>
+      <div class="gauge-tube-wrap">
+        <div class="gauge-tube"><div class="gauge-fill" id="gaugeFill"></div></div>
+        <div class="gauge-bulb" id="gaugeBulb"></div>
+      </div>
+    </div>
+    <div class="gauge-readout">
+      <div class="val" id="gaugeVal">—</div>
+      <span class="gauge-mood" id="gaugeMood">Awaiting input</span>
+    </div>
+  </div>
+
+  <div class="form-side">
+    <span class="eyebrow">Unit Conversion Tool</span>
+    <h1>Temperature Converter</h1>
+    <p class="sub">Enter a value, pick its unit, and convert instantly between Celsius, Fahrenheit, and Kelvin.</p>
+
+    <label for="tempInput">Temperature Value</label>
+    <div class="input-row">
+      <input type="text" id="tempInput" placeholder="e.g. 25" inputmode="decimal" autocomplete="off">
+      <span class="input-unit-tag" id="inputUnitTag">°C</span>
+    </div>
+
+    <label>Input Unit</label>
+    <div class="unit-select" role="radiogroup" aria-label="Input unit">
+      <div class="unit-option">
+        <input type="radio" name="unit" id="unitC" value="C" checked>
+        <label for="unitC" class="chip"><span class="sym">°C</span><span class="full">Celsius</span></label>
+      </div>
+      <div class="unit-option">
+        <input type="radio" name="unit" id="unitF" value="F">
+        <label for="unitF" class="chip"><span class="sym">°F</span><span class="full">Fahrenheit</span></label>
+      </div>
+      <div class="unit-option">
+        <input type="radio" name="unit" id="unitK" value="K">
+        <label for="unitK" class="chip"><span class="sym">K</span><span class="full">Kelvin</span></label>
+      </div>
+    </div>
+
+    <button id="convertBtn">Convert</button>
+
+    <div id="errorMsg"></div>
+
+    <div class="results">
+      <div class="result-card" id="cardC">
+        <div class="r-unit">Celsius</div>
+        <div class="r-val" id="outC">—</div>
+      </div>
+      <div class="result-card" id="cardF">
+        <div class="r-unit">Fahrenheit</div>
+        <div class="r-val" id="outF">—</div>
+      </div>
+      <div class="result-card" id="cardK">
+        <div class="r-unit">Kelvin</div>
+        <div class="r-val" id="outK">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tempInput = document.getElementById('tempInput');
+  const convertBtn = document.getElementById('convertBtn');
+  const errorMsg = document.getElementById('errorMsg');
+  const outC = document.getElementById('outC');
+  const outF = document.getElementById('outF');
+  const outK = document.getElementById('outK');
+  const cardC = document.getElementById('cardC');
+  const cardF = document.getElementById('cardF');
+  const cardK = document.getElementById('cardK');
+  const gaugeFill = document.getElementById('gaugeFill');
+  const gaugeBulb = document.getElementById('gaugeBulb');
+  const gaugeVal = document.getElementById('gaugeVal');
+  const gaugeMood = document.getElementById('gaugeMood');
+  const inputUnitTag = document.getElementById('inputUnitTag');
+  const appCard = document.getElementById('appCard');
+
+  const ABS_ZERO_C = -273.15;
+
+  const unitTags = { C: '°C', F: '°F', K: 'K' };
+
+  document.querySelectorAll('input[name="unit"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      inputUnitTag.textContent = unitTags[radio.value];
+    });
+  });
+
+  function moodFor(celsius) {
+    if (celsius <= 0) return { text: 'Freezing', color: 'var(--cold)' };
+    if (celsius <= 15) return { text: 'Cold', color: 'var(--cold)' };
+    if (celsius <= 22) return { text: 'Cool', color: 'var(--mid)' };
+    if (celsius <= 28) return { text: 'Room Temp', color: 'var(--mid)' };
+    if (celsius <= 40) return { text: 'Warm', color: 'var(--hot)' };
+    return { text: 'Hot', color: 'var(--hot)' };
+  }
+
+  function showError(message) {
+    errorMsg.innerHTML = message;
+    errorMsg.style.display = 'flex';
+    tempInput.classList.add('invalid');
+    [outC, outF, outK].forEach(el => el.textContent = '—');
+    [cardC, cardF, cardK].forEach(el => el.classList.remove('active'));
+    gaugeVal.textContent = '—';
+    gaugeFill.style.height = '0%';
+    gaugeBulb.style.background = 'var(--ink-faint)';
+    gaugeBulb.style.boxShadow = 'none';
+    gaugeMood.textContent = 'Invalid reading';
+    gaugeMood.style.borderColor = 'var(--err)';
+    gaugeMood.style.color = '#FF9C9C';
+    appCard.style.boxShadow = '0 24px 60px -20px rgba(226,75,75,0.18), 0 0 0 1px rgba(255,255,255,0.02) inset';
+  }
+
+  function clearError() {
+    errorMsg.style.display = 'none';
+    tempInput.classList.remove('invalid');
+  }
+
+  function getSelectedUnit() {
+    return document.querySelector('input[name="unit"]:checked').value;
+  }
+
+  function toCelsius(value, unit) {
+    if (unit === 'C') return value;
+    if (unit === 'F') return (value - 32) * (5 / 9);
+    if (unit === 'K') return value - 273.15;
+  }
+
+  function convert() {
+    const raw = tempInput.value.trim();
+
+    if (raw === '' || isNaN(Number(raw))) {
+      showError('Please enter a valid numeric temperature.');
+      return;
+    }
+
+    const value = Number(raw);
+    const unit = getSelectedUnit();
+    const celsius = toCelsius(value, unit);
+
+    if (celsius < ABS_ZERO_C) {
+      showError('That&rsquo;s below absolute zero (&minus;273.15&deg;C). Please enter a physically possible temperature.');
+      return;
+    }
+
+    clearError();
+
+    const fahrenheit = celsius * (9 / 5) + 32;
+    const kelvin = celsius + 273.15;
+
+    outC.textContent = celsius.toFixed(2) + '°C';
+    outF.textContent = fahrenheit.toFixed(2) + '°F';
+    outK.textContent = kelvin.toFixed(2) + 'K';
+
+    [cardC, cardF, cardK].forEach(el => { el.classList.remove('active'); el.classList.remove('pop'); });
+    let activeCard;
+    if (unit === 'C') activeCard = cardC;
+    if (unit === 'F') activeCard = cardF;
+    if (unit === 'K') activeCard = cardK;
+    activeCard.classList.add('active');
+
+    [cardC, cardF, cardK].forEach(el => {
+      void el.offsetWidth;
+      el.classList.add('pop');
+    });
+
+    gaugeVal.textContent = value + unitTags[unit];
+
+    const mood = moodFor(celsius);
+    gaugeMood.textContent = mood.text;
+    gaugeMood.style.borderColor = mood.color;
+    gaugeMood.style.color = mood.color;
+
+    const pct = Math.min(100, Math.max(0, ((celsius - ABS_ZERO_C) / (100 - ABS_ZERO_C)) * 100));
+    gaugeFill.style.height = pct + '%';
+
+    const bulbColor = celsius >= 28 ? 'var(--hot)' : celsius <= 15 ? 'var(--cold)' : 'var(--mid)';
+    gaugeBulb.style.background = bulbColor;
+    gaugeBulb.style.boxShadow = `0 0 22px 2px ${bulbColor}`;
+
+    appCard.style.boxShadow = '0 24px 60px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.02) inset';
+  }
+
+  convertBtn.addEventListener('click', convert);
+  tempInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') convert();
+  });
+  tempInput.addEventListener('input', clearError);
+</script>
+
+</body>
+</html>

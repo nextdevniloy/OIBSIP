@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subrata Saha — Cloud & Web Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F6F5F1;
+    --panel: #FFFFFF;
+    --ink: #1B2430;
+    --ink-soft: #56606E;
+    --blue: #2F5D8A;
+    --blue-soft: #E8EEF3;
+    --accent: #E2572B;
+    --line: #D8D4C8;
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+  /* corner-bracket / blueprint decoration */
+  .bracket {
+    position: relative;
+  }
+  .bracket::before, .bracket::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--accent);
+  }
+  .bracket::before { top: -8px; left: -8px; border-right: none; border-bottom: none; }
+  .bracket::after { bottom: -8px; right: -8px; border-left: none; border-top: none; }
+
+  /* ---------- NAV ---------- */
+  header.nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(246,245,241,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+  }
+
+  .nav-links a {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: color 0.2s ease;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible { color: var(--accent); }
+
+  .nav-resume {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    border: 1.5px solid var(--ink);
+    padding: 8px 16px;
+    border-radius: 2px;
+    font-weight: 500;
+  }
+  .nav-resume:hover { background: var(--ink); color: var(--paper); }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    padding: 88px 0 96px;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  .role-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 6px 12px;
+    border-radius: 3px;
+    margin-bottom: 24px;
+  }
+
+  .role-tag .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #2E9E5B;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4.2vw, 3.3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 .accent { color: var(--accent); }
+
+  .hero p.lede {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    max-width: 50ch;
+    margin-bottom: 32px;
+  }
+
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 13px 26px;
+    border-radius: 2px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    border: 1.5px solid var(--ink);
+    transition: all 0.15s ease;
+  }
+  .btn-primary:hover { background: transparent; color: var(--ink); }
+  .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .btn-outline {
+    color: var(--ink);
+    padding: 13px 26px;
+    border-radius: 2px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    border: 1.5px solid var(--line);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* avatar / photo placeholder */
+  .avatar-frame {
+    position: relative;
+    background: var(--panel);
+    padding: 14px;
+    border: 1px solid var(--line);
+  }
+
+  .avatar-box {
+    aspect-ratio: 1;
+    background: linear-gradient(145deg, var(--blue-soft), #DCE7EE);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 3.4rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .avatar-caption {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ---------- SECTION SHARED ---------- */
+  section.panel { padding: 88px 0; border-top: 1px solid var(--line); }
+
+  .section-head { margin-bottom: 48px; display: flex; align-items: baseline; gap: 16px; }
+
+  .section-index {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    font-weight: 700;
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+
+  .about-grid p { color: var(--ink-soft); font-size: 1rem; margin-bottom: 16px; }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-content: start;
+  }
+
+  .stat-box {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 20px;
+  }
+
+  .stat-box .num {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .stat-box .label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 4px;
+  }
+
+  /* ---------- SKILLS ---------- */
+  .skill-group { margin-bottom: 36px; }
+  .skill-group:last-child { margin-bottom: 0; }
+
+  .skill-group-title {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .skill-group-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .skills-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+
+  .skill-chip {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .skill-chip .name { font-weight: 500; font-size: 0.92rem; }
+
+  .skill-chip .level {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+  }
+
+  /* ---------- PROJECTS ---------- */
+  .project-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+
+  .project-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .project-card .p-index {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .project-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+
+  .project-card p { color: var(--ink-soft); font-size: 0.92rem; }
+
+  .project-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+  .project-tags span {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    background: var(--blue-soft);
+    color: var(--blue);
+    padding: 3px 9px;
+    border-radius: 2px;
+  }
+
+  .project-link {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    border-bottom: 1px solid var(--ink);
+    align-self: flex-start;
+  }
+  .project-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ---------- CONTACT ---------- */
+  .contact-panel {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 72px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .contact-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 32px;
+  }
+
+  .contact-inner h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    font-weight: 700;
+    max-width: 14ch;
+  }
+
+  .contact-links { display: flex; flex-direction: column; gap: 12px; }
+
+  .contact-links a {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: #C8CDD3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .contact-links a:hover { color: var(--accent); }
+  .contact-links .k { color: #6E7885; }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    padding: 24px 0;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    background: var(--ink);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 860px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .avatar-box { max-width: 260px; margin: 0 auto; }
+    .about-grid { grid-template-columns: 1fr; }
+    .skills-grid, .skills-grid.two-col { grid-template-columns: 1fr 1fr; }
+    .project-grid { grid-template-columns: 1fr; }
+    .contact-inner { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .wrap { padding: 0 20px; }
+    .nav-inner { padding: 16px 20px; }
+    .skills-grid, .skills-grid.two-col { grid-template-columns: 1fr; }
+    section.panel { padding: 64px 0; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#top">subrata<span>.</span>dev</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a class="nav-resume" href="#contact">Get in Touch</a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="role-tag"><span class="dot"></span>Open to opportunities</span>
+      <h1>Subrata Saha — engineering reliable <span class="accent">cloud-backed</span> web systems.</h1>
+      <p class="lede">Web developer with a foundation in Linux administration and AWS cloud infrastructure, building responsive frontends and Laravel-powered backends. Currently interning in web development.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#projects">View Projects</a>
+        <a class="btn-outline" href="#contact">Contact Me</a>
+      </div>
+    </div>
+
+    <div class="avatar-frame bracket">
+      <div class="avatar-box">SS</div>
+      <div class="avatar-caption">
+        <span>PHOTO_PLACEHOLDER.JPG</span>
+        <span>1:1</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="about">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-index">01</span>
+      <h2>About Me</h2>
+    </div>
+    <div class="about-grid">
+      <div>
+        <p>I'm a web developer with hands-on experience in Linux system administration and AWS cloud infrastructure, alongside frontend and Laravel-based backend development. I care about clean markup, reliable deployments, and interfaces that feel obvious to use.</p>
+        <p>Right now I'm building out a portfolio of projects through a web development internship — sharpening my HTML, CSS, and JavaScript fundamentals while applying what I already know about cloud and server-side systems.</p>
+      </div>
+      <div class="about-stats">
+        <div class="stat-box">
+          <div class="num">7+</div>
+          <div class="label">Projects in Progress</div>
+        </div>
+        <div class="stat-box">
+          <div class="num">3</div>
+          <div class="label">Core Languages</div>
+        </div>
+        <div class="stat-box">
+          <div class="num">100%</div>
+          <div class="label">Responsive Builds</div>
+        </div>
+        <div class="stat-box">
+          <div class="num">2026</div>
+          <div class="label">Building Since</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="skills">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-index">02</span>
+      <h2>Skills</h2>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-title">Core Skills</div>
+      <div class="skills-grid">
+        <div class="skill-chip"><span class="name">Linux Administration (RHEL 9)</span><span class="level">RH124 / RH134</span></div>
+        <div class="skill-chip"><span class="name">AWS Cloud (EC2, ECS, ECR, S3, IAM, CloudWatch)</span><span class="level">Core</span></div>
+        <div class="skill-chip"><span class="name">AWS Networking (VPC, ELB, Route 53)</span><span class="level">Core</span></div>
+        <div class="skill-chip"><span class="name">Docker & Containerization</span><span class="level">Core</span></div>
+        <div class="skill-chip"><span class="name">REST API Development</span><span class="level">Core</span></div>
+        <div class="skill-chip"><span class="name">Git & GitHub</span><span class="level">Core</span></div>
+      </div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-group-title">Frontend Development</div>
+      <div class="skills-grid">
+        <div class="skill-chip"><span class="name">HTML5</span><span class="level">Core</span></div>
+        <div class="skill-chip"><span class="name">CSS3</span><span class="level">Core</span></div>
+        <div class="skill-chip"><span class="name">Tailwind CSS</span><span class="level">Core</span></div>
+        <div class="skill-chip"><span class="name">JavaScript</span><span class="level">Basic</span></div>
+      </div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-group-title">Backend & Database</div>
+      <div class="skills-grid two-col">
+        <div class="skill-chip"><span class="name">PHP</span><span class="level">Core</span></div>
+        <div class="skill-chip"><span class="name">Laravel Framework</span><span class="level">Core</span></div>
+        <div class="skill-chip"><span class="name">MySQL</span><span class="level">Core</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="projects">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-index">03</span>
+      <h2>Projects</h2>
+    </div>
+    <div class="project-grid">
+      <div class="project-card">
+        <span class="p-index">PROJECT / 01</span>
+        <h3>Ember & Oak — Landing Page</h3>
+        <p>A responsive landing page built for a fictional coffee roastery, featuring a custom hero visual and a fully mobile-friendly layout.</p>
+        <div class="project-tags"><span>HTML5</span><span>CSS3</span><span>Responsive</span></div>
+        <a class="project-link" href="https://github.com/nextdevniloy/OIBSIP/tree/main/WebDev-L1-LandingPage" target="_blank" rel="noopener">View on GitHub →</a>
+      </div>
+      <div class="project-card">
+        <span class="p-index">PROJECT / 02</span>
+        <h3>Temperature Converter</h3>
+        <p>An interactive tool converting between Celsius, Fahrenheit, and Kelvin, with real-time input validation and edge-case handling.</p>
+        <div class="project-tags"><span>JavaScript</span><span>Forms</span><span>Validation</span></div>
+        <a class="project-link" href="https://github.com/nextdevniloy/OIBSIP/tree/main/WebDev-L1-TempConverter" target="_blank" rel="noopener">View on GitHub →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact-panel" id="contact">
+  <div class="wrap contact-inner">
+    <h2>Let's build something together.</h2>
+    <div class="contact-links">
+      <a href="mailto:nextdevniloy@gmail.com"><span class="k">mail</span> nextdevniloy@gmail.com</a>
+      <a href="https://github.com/nextdevniloy" target="_blank" rel="noopener"><span class="k">github</span> github.com/nextdevniloy</a>
+      <a href="https://www.linkedin.com/in/subrata-saha-178946402" target="_blank" rel="noopener"><span class="k">linkedin</span> linkedin.com/in/subrata-saha</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 Subrata Saha. Built with HTML & CSS.
+</footer>
+
+</body>
+</html>

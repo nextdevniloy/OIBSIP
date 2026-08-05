@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember & Oak — Small-Batch Coffee Roasters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #16241C;
+    --forest-light: #223625;
+    --paper: #F3EEE1;
+    --paper-dim: #E7DFC9;
+    --brass: #C9A264;
+    --brass-bright: #E0BC7F;
+    --rust: #8B4A2B;
+    --ink: #1B1712;
+    --line: rgba(243, 238, 225, 0.14);
+
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+
+  .wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--forest);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+
+  .brand {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--paper);
+    letter-spacing: 0.01em;
+  }
+
+  .brand span { color: var(--brass-bright); }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.92rem;
+    color: var(--paper-dim);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s ease;
+  }
+
+  .nav-links a:hover,
+  .nav-links a:focus-visible { color: var(--brass-bright); }
+
+  .nav-cta {
+    background: var(--brass);
+    color: var(--forest);
+    padding: 9px 20px;
+    border-radius: 3px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .nav-toggle { display: none; }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    background: var(--forest);
+    color: var(--paper);
+    padding: 96px 0 110px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 64px;
+    align-items: center;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+    margin-bottom: 22px;
+    display: block;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    margin-bottom: 22px;
+  }
+
+  .hero p.lede {
+    font-size: 1.08rem;
+    color: var(--paper-dim);
+    max-width: 46ch;
+    margin-bottom: 34px;
+  }
+
+  .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--brass);
+    color: var(--forest);
+    padding: 14px 28px;
+    border-radius: 3px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: inline-block;
+    border: 1px solid var(--brass);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .btn-primary:hover { background: var(--brass-bright); }
+  .btn-primary:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+
+  .btn-ghost {
+    color: var(--paper);
+    font-size: 0.92rem;
+    font-weight: 500;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px;
+  }
+
+  /* Roast dial — signature element */
+  .dial-card {
+    background: var(--forest-light);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 30px;
+  }
+
+  .dial-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--paper-dim);
+    margin-bottom: 18px;
+  }
+
+  .dial-track {
+    position: relative;
+    height: 10px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #D9B98B 0%, #A9713F 45%, #5A3018 100%);
+    margin-bottom: 10px;
+  }
+
+  .dial-marker {
+    position: absolute;
+    top: -6px;
+    left: 63%;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 3px solid var(--forest);
+    box-shadow: 0 0 0 2px var(--brass-bright);
+  }
+
+  .dial-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--paper-dim);
+    margin-bottom: 26px;
+  }
+
+  .dial-readout {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .dial-readout .stat-num {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--brass-bright);
+  }
+
+  .dial-readout .stat-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--paper-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* ---------- SECTION SHARED ---------- */
+  section.panel { padding: 96px 0; }
+
+  .section-head {
+    max-width: 60ch;
+    margin-bottom: 56px;
+  }
+
+  .section-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  /* ---------- ROASTS (features) ---------- */
+  .roasts { background: var(--paper); }
+
+  .roast-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+
+  .roast-card {
+    background: #fff;
+    border: 1px solid rgba(27,23,18,0.09);
+    border-radius: 6px;
+    padding: 30px 26px;
+  }
+
+  .roast-card .origin {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 12px;
+  }
+
+  .roast-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .roast-card p {
+    font-size: 0.94rem;
+    color: #4a453d;
+    margin-bottom: 18px;
+  }
+
+  .roast-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .roast-tags span {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    background: var(--paper-dim);
+    color: var(--ink);
+    padding: 4px 9px;
+    border-radius: 3px;
+  }
+
+  /* ---------- PROCESS (about) ---------- */
+  .process { background: var(--forest-light); }
+
+  .process .section-head h2 { color: var(--paper); }
+  .process .section-eyebrow { color: var(--brass-bright); }
+
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  .step {
+    border-top: 2px solid var(--brass);
+    padding-top: 18px;
+  }
+
+  .step .num {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--brass-bright);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .step h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--paper);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .step p {
+    font-size: 0.9rem;
+    color: var(--paper-dim);
+  }
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testimonials { background: var(--paper); }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+
+  .testi-card {
+    background: var(--paper-dim);
+    border-radius: 6px;
+    padding: 28px 26px;
+    border-left: 3px solid var(--rust);
+  }
+
+  .testi-card p.quote {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    color: var(--ink);
+  }
+
+  .testi-who {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: #6b6455;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    background: var(--forest);
+    color: var(--paper-dim);
+    padding: 64px 0 32px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+
+  .footer-brand {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--paper);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .footer-grid p { font-size: 0.9rem; max-width: 34ch; }
+
+  .footer-col h4 {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--brass-bright);
+    margin-bottom: 16px;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col a { font-size: 0.9rem; color: var(--paper-dim); }
+  .footer-col a:hover { color: var(--brass-bright); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #8B9186;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 860px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .roast-grid { grid-template-columns: 1fr 1fr; }
+    .process-steps { grid-template-columns: 1fr 1fr; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  @media (max-width: 620px) {
+    .nav-links { display: none; }
+    .nav-cta { padding: 8px 14px; font-size: 0.82rem; }
+    .roast-grid { grid-template-columns: 1fr; }
+    .process-steps { grid-template-columns: 1fr; }
+    .hero { padding: 64px 0 72px; }
+    section.panel { padding: 64px 0; }
+    .wrap { padding: 0 20px; }
+    .nav-inner { padding: 16px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">Ember <span>&</span> Oak</a>
+    <ul class="nav-links">
+      <li><a href="#roasts">Roasts</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+    </ul>
+    <a class="nav-cta" href="#roasts">Shop Roasts</a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow">Small-Batch Roastery — Est. 2019</span>
+      <h1>Roasted in nine-kilo batches, shipped within a day of cracking.</h1>
+      <p class="lede">We buy direct from growers, roast to order on a vintage drum roaster, and get it to your door before the peak flavor window closes.</p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#roasts">Shop the current roast</a>
+        <a class="btn-ghost" href="#process">See how we roast</a>
+      </div>
+    </div>
+
+    <div class="dial-card">
+      <span class="dial-label">Today's Roast Level</span>
+      <div class="dial-track"><div class="dial-marker"></div></div>
+      <div class="dial-scale">
+        <span>Light</span><span>Medium</span><span>Dark</span>
+      </div>
+      <div class="dial-readout">
+        <div>
+          <div class="stat-num">214°C</div>
+          <div class="stat-label">Drop Temp</div>
+        </div>
+        <div>
+          <div class="stat-num">11:40</div>
+          <div class="stat-label">Roast Time</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel roasts" id="roasts">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">Current Lineup</span>
+      <h2>Three origins, roasted this week</h2>
+    </div>
+    <div class="roast-grid">
+      <div class="roast-card">
+        <div class="origin">Yirgacheffe, Ethiopia</div>
+        <h3>Washed Heirloom</h3>
+        <p>Bright and floral with a jasmine tea body and a clean citrus finish. Roasted light to keep the acidity forward.</p>
+        <div class="roast-tags"><span>Light Roast</span><span>Floral</span><span>Citrus</span></div>
+      </div>
+      <div class="roast-card">
+        <div class="origin">Huila, Colombia</div>
+        <h3>Red Bourbon</h3>
+        <p>Caramelized sugar and stone fruit up front, with a syrupy body that holds up well in milk drinks.</p>
+        <div class="roast-tags"><span>Medium Roast</span><span>Caramel</span><span>Stone Fruit</span></div>
+      </div>
+      <div class="roast-card">
+        <div class="origin">North Sumatra</div>
+        <h3>Wet-Hulled Mandheling</h3>
+        <p>Deep and earthy, cedar and dark chocolate, with a low, resinous finish. Our house espresso base.</p>
+        <div class="roast-tags"><span>Dark Roast</span><span>Earthy</span><span>Cedar</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel process" id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">From Farm to Cup</span>
+      <h2>How a bag reaches your counter</h2>
+    </div>
+    <div class="process-steps">
+      <div class="step">
+        <span class="num">01</span>
+        <h3>Source</h3>
+        <p>We buy green coffee directly from co-ops we've visited, at prices set above Fairtrade minimums.</p>
+      </div>
+      <div class="step">
+        <span class="num">02</span>
+        <h3>Cup & Grade</h3>
+        <p>Every lot is cupped blind against our house standard before it earns a place in the lineup.</p>
+      </div>
+      <div class="step">
+        <span class="num">03</span>
+        <h3>Roast to Order</h3>
+        <p>Batches are roasted the same week they ship, logged by drop temperature and total roast time.</p>
+      </div>
+      <div class="step">
+        <span class="num">04</span>
+        <h3>Ship Fast</h3>
+        <p>Bags leave our roastery within 24 hours of roasting, valve-sealed to lock in the degassing CO₂.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel testimonials" id="testimonials">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">Word of Mouth</span>
+      <h2>What subscribers are saying</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <p class="quote">The freshness actually matters. I can taste the difference between week one and week three of a bag now.</p>
+        <div class="testi-who">— Priya M., subscriber since 2022</div>
+      </div>
+      <div class="testi-card">
+        <p class="quote">First roastery that's told me the actual drop temperature on the bag instead of just "medium roast."</p>
+        <div class="testi-who">— Daniyal R., home barista</div>
+      </div>
+      <div class="testi-card">
+        <p class="quote">Switched our office subscription here after a blind tasting. Nobody's gone back to the old supplier.</p>
+        <div class="testi-who">— Office Manager, Fen & Co.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Ember & Oak</div>
+        <p>A small-batch roastery sourcing single-origin coffee and roasting to order, one drum at a time.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#roasts">Current Roasts</a></li>
+          <li><a href="#process">Our Process</a></li>
+          <li><a href="#testimonials">Reviews</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="mailto:hello@emberandoak.example">hello@emberandoak.example</a></li>
+          <li><a href="#top">Instagram</a></li>
+          <li><a href="#top">X / Twitter</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Ember & Oak Roastery. All rights reserved.</span>
+      <span>Placeholder site built for demonstration purposes.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
